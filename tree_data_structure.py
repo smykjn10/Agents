@@ -49,16 +49,17 @@ print("tree is built successfully....................")
 
 class Solution:
     def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
-        node = root
-        if node is None:
+        if not root:
             return
-        if node.left.val in [p, q] and node.right and node.right.val in [p, q]:
-            return node.val
-        if node.left.val in [p, q]:
-            return node.left.val
-        if node.right and node.right.val in [p, q]:
-            return node.right.val
-        return self.lowestCommonAncestor(node.left,p,q) or self.lowestCommonAncestor(node.right,p,q)
+
+        if root == p or root == q:
+            return root
+
+        left_child = self.lowestCommonAncestor(root.left, p, q)
+        right_child = self.lowestCommonAncestor(root.right, p, q)
+        if left_child and right_child:
+            return root
+        return left_child or right_child
 
     def preOrderTraversal(self,root):
         result = []
@@ -71,34 +72,184 @@ class Solution:
         preOrder(root)
         return result
 
-    def maxPathSum(self, root: 'TreeNode') -> int:
-        self.global_max = float('-inf')  # Board pe sabse chota number
+    # leetcode 124
+    def maxPathSum(self, root: Optional[TreeNode]) -> int:
+        '''
+        The main challenge is that the maximum path does not necessarily pass through the root. It can start and end at any node in the tree.
 
-        def postOrder(root):
-            if not root:
-                return
-            if root.val > 0:
+        The key observation is that when we stand at a node, there are actually two different values we care about.
 
-            left = postOrder(root.left)
-            right = postOrder(root.right)
-            if left > 0 or right > 0:
-                return max(left,right) + root.val
-            else:
-                return root.val
-        data = postOrder(root)
-        if data:
-            self.global_max = max(self.global_max, self.global_max + data)
+        First, we need the best downward path that can be extended to the parent. This is what DFS returns.
 
+        Second, we need to evaluate whether the current node can act as the highest point of a path using both its left and right subtrees. For that, we update a global answer.
 
-        # apna post-order DFS function yahan banega
+        We also ignore negative contributions because including them would only reduce the path sum.
 
+        As a result, every node gets a chance to become the center of the maximum path, while DFS returns only extendable paths to the parent.
+        '''
+        self.global_max = float("-inf")
+
+        def get_max_path(root):
+            if root is None:
+                return 0
+
+            left_best = max(0, get_max_path(root.left))
+            right_best = max(0, get_max_path(root.right))
+
+            current_inverted_v = root.val + left_best + right_best
+
+            self.global_max = max(self.global_max, current_inverted_v)
+            current_straight_line = max(left_best, right_best) + root.val
+            return current_straight_line
+
+        get_max_path(root)
         return self.global_max
 
+    def maxProfit(self, prices: List[int]) -> int:
+        buy =  float('inf')
+        max_profit = 0
+        profit = 0
+        for i in range(1, len(prices)):
+            buy = min(buy, prices[i - 1])
+            sell = prices[i]
+            profit = sell - buy
+            max_profit = max(profit, max_profit)
+        return max_profit
 
+    def reverseWords(self, s: str) -> str:
+        start = None
+        lst = []
+        for fast in range(len(s)-1,-1,-1):
+            if s[fast] == " " or fast == 0:
+                if start is not None:
+                    lst.append(s[fast + 1:start + 1])
+                    start = None
+
+            elif s[fast] != " " :
+                if start is None:
+                    start = fast
+        # while i < n:
+        #
+        #     while i < n and s[i] == ' ':
+        #         i += 1
+        #
+        #     start = i
+        #
+        #     while i < n and s[i] != ' ':
+        #         i += 1
+        #
+        #     if start < i:
+        #         words.append(s[start:i])
+
+
+        return lst #" ".join(lst) # type:ignore
+
+    def longestPalindrome(self, s: str) -> str:
+
+        def is_palindrome(s:str) -> bool:
+            print("string to check for palindrome ----------->",s)
+            return s == s[::-1]
+
+        start = 0
+        runner = 0
+        n = end = len(s)
+        max_length = 0
+        while runner  <= n:
+
+            result = is_palindrome(s[start:end])
+            if result:
+                return s[start:end]
+
+            # start += 1
+            # result = is_palindrome(s[start+1:end])
+            # if result:
+            #     return s[start+1:end]
+
+            # end -= 1
+            result = is_palindrome(s[start:end-1])
+            if result:
+                return s[start:end-1]
+            runner  += 1
+
+    # leetcode 215
+    def findKthLargest(self, nums: List[int], k: int) -> int:
+        import heapq
+        heap = []
+        for i in nums:
+            if len(heap) < k:
+                heapq.heappush(heap, i)
+            elif heap[0] < i:
+                heapq.heapreplace(heap, i)
+        return heap[0]
+
+    # leetcode 1046
+    def lastStoneWeight(self, stones: List[int]) -> int:
+        stones.sort(reverse=True)
+        x = y = None
+        for i in range(1,len(stones)):
+            if x is not None and y is not None:
+                if y < stones[i]:
+                    x = y
+                    y = stones[i]
+                else:
+                    x = stones[i]
+            else:
+                y = stones[i - 1]
+                x = stones[i]
+            y = y - x
+        return y
+
+
+
+
+
+
+
+
+class BSTIterator:
+
+    def __init__(self, root: Optional[TreeNode]):
+        self.cur_node = root
+
+
+
+
+    def next(self) -> int:
+        data = self.cur_node
+        # self.cur_node = data.
+        return 1
+
+    def hasNext(self) -> bool:
+        return True
+
+# obj = BSTIterator(root)
+# param_1 = obj.next()
+# param_2 = obj.hasNext()
+# print(param_1)
+# print(param_2)
+
+#
 solution = Solution()
-# print(solution.lowestCommonAncestor(root,1,2))
+# # print(solution.lowestCommonAncestor(root,1,2))
+#
+#
+# # print(solution.preOrderTraversal(root))
+# print(solution.maxPathSum(root))
+#
+
+# s = "the sky is blue"
+# s = " Ram   is  software developer     in a good company        "
+# print(solution.reverseWords(s))
+
+# s = "bacab"
+# print(solution.longestPalindrome(s))
 
 
-# print(solution.preOrderTraversal(root))
-print(solution.maxPathSum(root))
+# nums = [3,2,1,5,6,4]
+# k = 2
+# print(solution.findKthLargest(nums,k))
 
+
+# stones = [2,7,4,1,8,1]
+stones = [7,6,7,6,9]
+print(solution.lastStoneWeight(stones))
