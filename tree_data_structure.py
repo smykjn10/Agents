@@ -199,11 +199,14 @@ class Solution:
             y = y - x
         return y
 
-
-
-
-
-
+    def topKFrequent(self, nums: List[int], k: int) -> List[int]:
+        import heapq
+        from collections import Counter
+        heap = []
+        counter = Counter(nums)
+        for i in nums:
+            if len(heap) < k:
+                heapq.heappush()
 
 
 class BSTIterator:
@@ -251,5 +254,9 @@ solution = Solution()
 
 
 # stones = [2,7,4,1,8,1]
-stones = [7,6,7,6,9]
-print(solution.lastStoneWeight(stones))
+# stones = [7,6,7,6,9]
+# print(solution.lastStoneWeight(stones))
+
+nums = [1,1,1,2,2,3]
+k = 2
+print(solution.topKFrequent(nums,k))
